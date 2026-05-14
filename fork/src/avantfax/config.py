@@ -30,7 +30,7 @@ class TestingConfig(Config):
 class ProductionConfig(Config):
     DEBUG: bool = False
     WTF_CSRF_ENABLED: bool = True
-    SQLALCHEMY_DATABASE_URI: str = os.environ["DATABASE_URL"]  # 미설정 시 즉시 실패
+    SQLALCHEMY_DATABASE_URI: str = os.environ.get("DATABASE_URL", "")
 
 
 config_map: dict[str, type[Config]] = {

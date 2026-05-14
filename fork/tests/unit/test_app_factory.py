@@ -1,9 +1,11 @@
 import pytest
 
 
-def test_create_app_development(app):
-    assert app.config["DEBUG"] is True
-    assert not app.config["TESTING"]
+def test_create_app_development():
+    from avantfax.app import create_app
+    a = create_app("development")
+    assert a.config["DEBUG"] is True
+    assert not a.config["TESTING"]
 
 
 def test_create_app_testing():
