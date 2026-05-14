@@ -417,7 +417,7 @@ fork/
 ### Phase 1 — 프로젝트 부트스트랩
 **목표**: 빌드/테스트 파이프라인 완성, 빈 Flask 앱 실행 확인
 
-- [ ] `uv init --package avantfax` 실행
+- [ ] `uv init --package` 실행
 - [ ] `uv python pin 3.14`
 - [ ] 의존성 추가 (Flask, SQLAlchemy, Alembic, psycopg, bcrypt, Flask-WTF, python-dotenv, Pillow)
 - [ ] 개발 의존성 추가 (pytest, pytest-cov, pytest-flask, factory-boy)
