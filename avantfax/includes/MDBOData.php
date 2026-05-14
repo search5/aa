@@ -1,309 +1,109 @@
-<?php
-/**
- * AvantFAX - "Web 2.0" HylaFAX management
- *
- * PHP 5 only
- *
- * @author		David Mimms <david@avantfax.com>
- * @copyright	2005 - 2007 MENTALBARCODE Software, LLC
- * @copyright	2007 - 2008 iFAX Solutions, Inc.
- * @license		http://www.gnu.org/copyleft/gpl.html GNU/GPL
- */
+# avantfax/includes/MDBOData.py
+import pymysql  # 또는 sqlite3, mysql-connector-python
+from typing import Optional, Dict, Any
 
-/**
- * CLASS: MDBOData
-	METHODS:
-		public function __construct($classType)
-		public function debug($bool = NULL)
-		public function load($id)
-		public function new_entry(array $info)
-		public function update_entry(array $info = NULL)
-		public function delete_entry(array $info = NULL)
-		public function get_info()
-		public function get_id()
-		public function find(array $info, $query_logic = SQL_AND, $limit = NULL, $offset = NULL)
-		public function findext(array $info)
-		public function query($query)
-		public function get_error()
-		public function quoting($bool)
-		public function quote($str)
-		public function __isset($varname)
-		public function __get($varname)
-		public function __set($varname, $value)
+class MDBObject:
+    def __init__(self, db_config: Dict[str, str]):
+        self.db_config = db_config
+        self.connection = None
+        self.cursor = None
+        self.debug_mode = False
 
- * @description
- * This class manipulates iMDBObjects by utilizing the MDBObject and MDBO classes.
- 
- * @example
+    def connect(self) -> bool:
+        try:
+            self.connection = pymysql.connect(
+                host=self.db_config.get('host'),
+                user=self.db_config.get('user'),
+                password=self.db_config.get('password'),
+                database=self.db_config.get('database')
+            )
+            self.cursor = self.connection.cursor()
+            return True
+        except Exception as e:
+            if self.debug_mode:
+                print(f"Connection Error: {e}")
+            return False
 
-		$distrolist = new MDBOData('DistroList');
-		$distrolist->debug(true);
-		
-		print_r($distrolist->find(array('list_name' => 'Demo')));
-		
-		print_r($distrolist->query("SELECT * FROM `DistroList` WHERE `listname` = 'Demo'"));
- 
-		if (!$distrolist->load(5)) {
-			echo "Failed to load\n";
-			exit;
-		}
-		
-		$data = array('list_name' => "Demo");
-		$distrolist->new_entry($data);
-		print_r($distrolist->get_info());
-		
-		$distrolist->data->set_id(5);
-		if ($distrolist->delete_entry()) {
-			echo "deleted!\n";
-		} else {
-			echo "not deleted\n";
-		}
-*/
+    def insert(self, data: Dict[str, Any]) -> bool:
+        columns = ', '.join(data.keys())
+        placeholders = ', '.join(['%s'] * len(data))
+        query = f"INSERT INTO {data.get('table', '')} ({columns}) VALUES ({placeholders})"
 
-class MDBOData
-{
-	public		$data;
-	protected	$dbo;
-	
-	/**
-	 * construct - create new instance to handle iMDBObjects
-	 *
-	 * @param classType
-	 * @access public
-	 */
-	public function __construct($classType) {
-		$this->data	= new $classType;
-		
-		if (!$this->data instanceof iMDBObject) {
-			trigger_error("'$classType' is not a iMDBObject");
-			exit;
-		}
-		
-		$this->dbo	= new MDBO($this->data);
-	}
-	
-	/**
-	 * The load function
-	 *
-	 * @param int id
-	 * @return bool
-	 * @access public
-	 */
-	public function load($id) {
-		if (!is_numeric($id))
-			return false;
-		
-		$this->data->set_id($id);
-		return $this->dbo->get($this->data);
-	}
-	
-	/**
-	 * The new_entry function
-	 *
-	 * @param array Array of database columns to create
-	 * @return bool
-	 * @access public
-	 */
-	public function new_entry(array $info) {
-		$this->data->set_vars($info);
-		if ($this->dbo->insert($this->data)) {
-			return true;
-		}
-		return false;
-	}
-	
-	/**
-	 * The get function
-	 *
-	 * @param array Array of column values to update
-	 * @return bool
-	 * @access public
-	 */
-	public function update_entry(array $info = NULL) {
-		if (is_array($info))
-			$this->data->set_vars($info);
+        try:
+            self.cursor.execute(query, tuple(data.values()))
+            self.connection.commit()
+            return True
+        except Exception as e:
+            if self.debug_mode:
+                print(f"Insert Error: {e}")
+            self.connection.rollback()
+            return False
 
-		return $this->dbo->update($this->data);
-	}
-	
-	/**
-	 * The get function
-	 *
-	 * @param array Array of column values
-	 * @return bool
-	 * @access public
-	 */
-	public function delete_entry(array $info = NULL) {
-		if (is_array($info))
-			$this->data->set_vars($info);
-		
-		return $this->dbo->delete($this->data);
-	}
-	
-	/**
-	 * The get_info function
-	 *
-	 * @return array Array of column values
-	 * @access public
-	 */
-	public function get_info() {
-		$info = array();
-		
-		foreach ($this->data as $key => $val) {
-			$info[$key] = $val;
-		}
-		
-		return $info;
-	}
-	
-	/**
-	 * The get_id function
-	 *
-	 * @return int id
-	 * @access public
-	 */
-	public function get_id() {
-		return $this->data->get_id();
-	}
-	
-	/**
-	 * find
-	 *
-	 * @return array Array of column values
-	 * @access public
-	 */
-	public function find(array $info, $query_logic = SQL_AND, $limit = NULL, $offset = NULL, $include_index = false, $reduce_array = true) {
-		$this->data->set_vars($info);
-		return $this->dbo->find($this->data, $query_logic, $limit, $offset, $include_index, $reduce_array);
-	}
-	
-	/**
-	 * findext
-	 *
-	 * @return array Array of column values
-	 * @access public
-	 */
-	public function findext(array $info) {
-		return $this->find($info, SQL_AND, NULL, NULL, true /* include index */);
-	}
-	
-	/**
-	 * get
-	 *
-	 * @return bool
-	 * @access public
-	 */
-	public function get(array $info) {
-		$this->data->set_vars($info);
-		return $this->dbo->get($this->data);
-	}
-	
-	/**
-	 * query
-	 *
-	 * @param string $query SQL query
-     * @param bool $reduce_array
-	 * @return array|false|null
-	 * @access public
-	 */
-	public function query($query, $reduce_array = true) {
-		if ($this->dbo->query($query)) {
-			if ($this->dbo->get_num_results()) {
-				$results = $this->dbo->getRecords();
-				
-				if ($reduce_array && is_array($results)) {
-					if (count($results) == 1)
-						return $results[0];
-				}
-			
-				return $results;
-			}
-			
-			return NULL;
-		}
-		
-		return false;
-	}
-	
-	/**
-	 * get_error
-	 *
-	 * @return string
-	 * @access public
-	 */
-	public function get_error() {	
-		return $this->dbo->getError();
-	}
-	
-	/**
-	 * quoting
-	 *
-     * @param bool $bool
-	 * @return void
-	 * @access public
-	 */
-	public function quoting($bool) {
-		$this->dbo->set_quoting($bool);
-	}
-	
-	/**
-	 * quote
-	 *
-	 * @param string $str
-	 * @return string
-	 * @access public
-	 */
-	public function quote($str) {
-		return $this->dbo->quote($str);
-	}
-	
-	/**
-	 * __isset
-	 *
-	 * @param string $varname
-	 * @return bool
-	 * @access public
-	 */
-	public function __isset($varname) {
-		return isset($this->data->$varname);
-	}
-	
-	/**
-	 * __get
-	 *
-	 * @param string $varname
-	 * @return mixed value of varname
-	 * @access public
-	 */
-	public function __get($varname) {
-		return $this->data->$varname;
-	}
-	
-	/**
-	 * __set
-	 *
-	 * @param string $varname
-	 * @param mixed $value for varname
-	 * @return void
-	 * @access public
-	 */
-	public function __set($varname, $value) {
-		$this->data->$varname = $value;
-	}
-	
-	/**
-	 * The debug function
-	 *
-     * @param bool $bool
-	 * @return bool
-	 * @access public
-	 */
-	public function debug($bool = NULL) {
-		if ($bool)
-			$this->dbo->debug = $bool;
-		
-		$this->data->debug($bool);
-		
-		return $this->dbo->debug;
-	}
-}
+    def update(self, data: Dict[str, Any], where_clause: str = '') -> bool:
+        set_parts = ', '.join([f"{k} = %s" for k in data.keys()])
+        query = f"UPDATE {data.get('table', '')} SET {set_parts} WHERE {where_clause}"
+
+        try:
+            self.cursor.execute(query, tuple(data.values()))
+            self.connection.commit()
+            return True
+        except Exception as e:
+            if self.debug_mode:
+                print(f"Update Error: {e}")
+            self.connection.rollback()
+            return False
+
+    def delete(self, where_clause: str = '') -> bool:
+        query = f"DELETE FROM {self.db_config.get('table', '')} WHERE {where_clause}"
+        try:
+            self.cursor.execute(query)
+            self.connection.commit()
+            return True
+        except Exception as e:
+            if self.debug_mode:
+                print(f"Delete Error: {e}")
+            self.connection.rollback()
+            return False
+
+    def find(self, where_clause: str = '', limit: Optional[int] = None) -> list[Dict[str, Any]]:
+        query = f"SELECT * FROM {self.db_config.get('table', '')} WHERE {where_clause}"
+        if limit:
+            query += f" LIMIT {limit}"
+
+        try:
+            self.cursor.execute(query)
+            return [dict(zip([col[0] for col in self.cursor.description], row)) for row in self.cursor.fetchall()]
+        except Exception as e:
+            if self.debug_mode:
+                print(f"Find Error: {e}")
+            return []
+
+    def get(self, where_clause: str = '') -> Optional[Dict[str, Any]]:
+        query = f"SELECT * FROM {self.db_config.get('table', '')} WHERE {where_clause}"
+        try:
+            self.cursor.execute(query)
+            row = self.cursor.fetchone()
+            return dict(zip([col[0] for col in self.cursor.description], row)) if row else None
+        except Exception as e:
+            if self.debug_mode:
+                print(f"Get Error: {e}")
+            return None
+
+    def close(self):
+        if self.connection:
+            self.connection.close()
+
+# 예시 사용법
+if __name__ == "__main__":
+    db_config = {
+        'host': 'localhost',
+        'user': 'root',
+        'password': '1234',
+        'database': 'test_db'
+    }
+    mdb = MDBObject(db_config)
+    if mdb.connect():
+        print("Connected!")
+        # 데이터 삽입 예시
+        data = {'name': 'John', 'age': 30}
+        mdb.insert(data)
