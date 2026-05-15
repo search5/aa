@@ -1,0 +1,165 @@
+/*
+ * AvantFAX TailwindCSS hybrid stylesheet
+ * - @import "tailwindcss" pulls in base/components/utilities (Tailwind v4)
+ * - @source tells the JIT scanner where to look for class names in templates
+ * - @layer base re-establishes the AvantFAX em-based sizing system
+ *   (body font-size:62.5% means 1em ≈ 10px — many templates rely on this)
+ * - @layer components ports the legacy interface.css component classes
+ *   so existing markup like .inbox_div, .tableForm, .ot60 keeps rendering
+ */
+
+@import "tailwindcss";
+
+@source "../../templates";
+@source "../js";
+
+@layer base {
+  html { background:#fff; }
+  body { font-family:Arial,Helvetica,sans-serif; font-size:62.5%; background:#fff; color:#272324; }
+  img { border:0; }
+  a { color:#272324; font-size:1.1em; text-decoration:underline; }
+  a:hover { text-decoration:none; color:#FF6600; }
+  a:visited { color:#272324; }
+  p, td, th { font-size:1.1em; }
+  h1 { color:#FF6600; font-size:1.6em; text-shadow:#ccc 0.1em 0.1em 0.1em; }
+  td { font-family:Arial,Helvetica,sans-serif; font-size:1.0em; font-weight:bold; }
+  table { border:none; }
+  input[type="button"], select, input[type="submit"] { font-size:1em; }
+  input[type="text"]:hover, input[type="text"]:focus { background-color:#FFFFD8; }
+  input[type="password"]:hover, input[type="password"]:focus { background-color:#FEEAFF; }
+  small { font-size:0.9em; }
+}
+
+@layer components {
+  /* --- Top navigation bar --- */
+  #nav-top { position:fixed; top:0; left:0; width:100%; background:#fff; z-index:100; border-bottom:1px solid #FF9900; padding-bottom:0.1em; min-height:6em; font:1.2em Verdana,Arial,sans-serif; }
+  #menu-area { min-width:63em; max-width:70em; width:70em !important; margin:0 auto; }
+  #main-menu { float:left; position:relative; margin:0 auto; }
+  .main-menu-item { float:left; position:relative; padding:0 0.2em; width:5.5em; }
+  .main-menu-item a { display:block; text-decoration:none; font-family:Helvetica,sans-serif; font-size:1.0em; color:#0000FF; padding:0.1em 0; text-shadow:#ccc 0.1em 0.1em 0.1em; }
+  #main-menu a { color:#0000CC; font-size:1.0em; }
+  #main-menu a:hover { color:#FF6600; }
+  #menu-right { float:right; position:relative; font-size:1.0em; padding-top:0.5em; }
+  #menu-right p { font-size:1.0em; }
+  #menu-right a { font-size:0.9em; color:#0000CC; text-decoration:none; text-shadow:#ccc 0.1em 0.1em 0.1em; }
+  #menu-right a:hover { color:#FF6600; }
+  #avantfax-logo { float:left; position:relative; width:245px; height:45px; padding-right:1em; padding-top:0.5em; }
+  .strorange { font-weight:bold; color:#FF6600; }
+  .servername { color:#000033; font-size:1.2em; font-family:"Courier New",Courier,monospace; }
+
+  /* --- Layout shell --- */
+  #scrollingcontent { font-size:1.2em; }
+  #innerbox { padding-top:7em; }
+  #footer { padding-top:1em; text-align:center; }
+  #footer a { cursor:help; color:#999; font-size:0.9em; text-decoration:none; }
+
+  /* --- Flash messages --- */
+  .success { background-color:#FFFFCC; font-size:1.1em; padding:0.5em; width:70%; margin:0 auto 1em; text-align:center; }
+  .error { background-color:#FFCCCC; border:0.1em solid #FF0000; font-size:1.1em; padding:0.5em; width:70%; margin:0 auto 1em; }
+
+  /* --- Buttons --- */
+  input.inputsubmit, button.inputsubmit { padding:2px 15px 3px; border:1px solid; border-color:#D9DFEA #D9DFEA #0e1f5b #0e1f5b; background-color:#3b5998; color:#FFF; font-size:11px; font-family:"lucida grande",tahoma,verdana,arial,sans-serif; text-align:center; cursor:pointer; }
+  input.inputcancel, button.inputcancel { background:#f0f0f0; color:#000; border-color:#e7e7e7 #666 #666 #e7e7e7; }
+
+  /* --- Modem status bar --- */
+  #modem-status-div { font-size:1.1em; padding-bottom:0.7em; }
+  .modem-alias { font-weight:bold; text-shadow:#999 0.1em 0.1em 0.1em; }
+  .modem-status { padding-right:1em; text-shadow:#ccc 0.1em 0.1em 0.1em; }
+  .modem-free { color:#00ff00; }
+  .modem-recv { color:#ff00ff; }
+  .modem-send { color:#0000ff; }
+  .modem-wait { font-style:italic; text-shadow:#999 0.1em 0.1em 0.1em; }
+
+  /* --- Inbox cards --- */
+  .inbox_div { margin:0.5em 0; clear:both; }
+  .inbox_thumbnail { float:left; width:10em; height:10em; position:relative; }
+  .inbox_thumbnail_container { float:right; position:relative; }
+  .inbox_checkbox { float:right; position:relative; padding-top:4em; padding-right:1em; }
+  .inbox_content_div { float:right; width:47em; position:relative; padding-top:1em; }
+  .inbox_clear_div { clear:both; width:100%; }
+  .inbox_data_div { width:100%; padding-top:0.5em; }
+  .inbox_menu_div { clear:both; width:50em; padding-top:0.5em; }
+  .inbox_modem_pages { float:right; width:17em; text-align:left; }
+  .inbox_from_date { float:left; text-align:left; }
+  .inbox_item { display:block; float:left; width:5em; }
+
+  /* --- Forms --- */
+  .tableForm label { width:15em; float:left; text-align:right; margin-right:0.5em; display:block; }
+  .tableForm input { float:left; text-align:left; }
+  .tableForm textarea { float:left; text-align:left; }
+  .tableForm p { margin:0.4em 0 0.3em; clear:both; padding:0.1em; }
+  .tableFormRight { width:35em; float:left; position:relative; text-align:left; vertical-align:top; }
+  .tableFormRight input { float:none; text-align:inherit; }
+  .miniTableForm { width:40em; }
+  .miniTableForm label { width:10em; float:left; text-align:right; margin-right:0.5em; display:block; }
+  .miniTableForm p { margin:0.4em 0 0.3em; clear:both; }
+
+  /* --- Side menus (viewfax) --- */
+  #sidemenu { position:fixed; top:8em; right:2em; width:2em; background:#fff; z-index:3; }
+  #sidemenu img { display:block; margin:0 auto 2px; }
+  #faxesmenu { position:fixed; top:8em; left:1em; background:#fff; height:32em; overflow:auto; width:6em; z-index:3; }
+  #faxesmenu img { display:block; margin:0 auto 2px; cursor:pointer; }
+
+  /* --- Fax viewer --- */
+  .viewmainimageDiv { position:absolute; margin:0 auto; width:64em; }
+  .viewmainimage { border:1px #FFCC99 dashed; cursor:pointer; }
+  #viewfaximage { height:100em; position:relative; }
+
+  /* --- Send fax options --- */
+  #sendfaxOptions { background-color:#FFFFCC; width:10em; cursor:pointer; border-right:1px solid #ccc; border-bottom:1px solid #ccc; }
+  #files_list { text-align:left; clear:both; margin-left:0; padding:0.5em; font-size:0.9em; }
+  #files_list div { text-align:left; clear:both; padding:0.3em; }
+  .files_list_btn { margin-left:1em; }
+
+  /* --- Password inputs (settings page highlight) --- */
+  #opass, #npass, #vpass { background:#FFCCFF; }
+  .required { color:#FF0000; }
+
+  /* --- Archive search --- */
+  .archiveForm { width:75em; margin:0 auto; font-size:0.9em; }
+  .archiveForm label { width:10em; float:left; text-align:right; margin-right:0.5em; display:block; }
+  .archiveForm p { margin:0.4em 0 0.3em; clear:both; }
+  .archiveFormLeft { float:left; }
+  .archiveFormRight { float:right; }
+  .archive-company { font-size:0.9em; font-weight:normal; }
+  .archive-description { font-size:0.9em; font-weight:bold; }
+  .archive-results { font-size:0.9em; font-weight:normal; }
+
+  /* --- Fax thumbnail preview popup --- */
+  #faxpreview { position:absolute; width:8em; height:12em; border:0.1em solid #FF6600; padding:0.2em; background:white; display:none; z-index:100; }
+
+  /* --- Modal dialog container --- */
+  .outer-dialogcontainer { z-index:50; }
+  .dialog-container { background:#fff; width:50em; }
+
+  /* --- Rounded box wrappers (replaces legacy 9-sprite hack) --- */
+  .ot90, .ot85, .ot80, .ot70, .ot65, .ot60, .ot50, .ot40, .ot30 {
+    margin:0 auto;
+    border:1px solid #FF9900;
+    border-radius:0.5em;
+    background:#fff;
+    box-shadow:0 1px 3px rgba(0,0,0,0.05);
+  }
+  .ot90 { width:90em; }
+  .ot85 { width:85em; }
+  .ot80 { width:80em; }
+  .ot70 { width:70em; }
+  .ot65 { width:65em; }
+  .ot60 { width:60em; }
+  .ot50 { width:50em; }
+  .ot40 { width:40em; }
+  .ot30 { width:30em; }
+  .ob, .ol, .or, .obl, .obr, .otl { display:contents; }
+  .otr { padding:0.5em; display:block; }
+
+  /* --- Row hover effects --- */
+  .highrow:hover { background:#FFF0B6; }
+  tr.highlight:hover { background:#FFF0B6; }
+
+  /* --- Print --- */
+  .print-hide { display:block; }
+}
+
+@media print {
+  .print-hide { display:none; }
+}

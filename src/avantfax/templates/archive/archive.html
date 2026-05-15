@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Archive{% endblock %}
+{% block content %}
+<h1 align="center">Archive</h1>
+<form method="get">
+<div class="archiveForm">
+<div class="archiveFormLeft">
+<p><label>Keywords:</label> <input type="text" name="kw" value="{{ kw|default('') }}" style="width:15em;"></p>
+<p><label>Fax ID:</label> <input type="text" name="faxid" style="width:10em;"></p>
+<p><label>Type:</label> <select name="type"><option value="">All</option><option value="inbox" {% if type == 'inbox' %}selected{% endif %}>Received</option><option value="outbox" {% if type == 'outbox' %}selected{% endif %}>Sent</option></select></p>
+</div>
+<div class="archiveFormRight">
+<p><label>Start Date:</label>
+<select name="start_day">{% for d in range(1,32) %}<option value="{{ d }}">{{ d }}</option>{% endfor %}</select>/
+<select name="start_month">{% for m in range(1,13) %}<option value="{{ m }}">{{ m }}</option>{% endfor %}</select>/
+<select name="start_year"><option>2026</option><option>2025</option></select></p>
+<p><label>End Date:</label>
+<select name="end_day">{% for d in range(1,32) %}<option value="{{ d }}">{{ d }}</option>{% endfor %}</select>/
+<select name="end_month">{% for m in range(1,13) %}<option value="{{ m }}">{{ m }}</option>{% endfor %}</select>/
+<select name="end_year"><option>2026</option><option>2025</option></select></p>
+</div>
+</div>
+<div align="center" style="clear:both;padding-top:0.5em;">
+<input type="submit" class="inputsubmit" value="Search">
+<input type="button" class="inputsubmit inputcancel" value="Reset" onclick="location.href='/archive/'">
+</div>
+</form>
+<br>
+{% if faxes %}
+<table width="100%" cellpadding="4" cellspacing="0">
+<tr bgcolor="#EFEFEF">
+<th align="left">#</th><th></th><th align="left">Company</th><th align="left">Description</th><th align="left">Pages</th><th align="left">Date</th><th></th>
+</tr>
+{% for fax in faxes %}
+<tr class="highlight" id="faxid_{{ fax.id }}">
+<td>{{ loop.index }}</td>
+<td>
+<a href="javascript:mkpdfwin('/fax/{{ fax.id }}/pdf')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></a>
+<a href="/sendfax/refax/{{ fax.id }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg></a>
+<a href="javascript:void(0)" onclick="htmx.ajax('GET','/api/fax/{{ fax.id }}/note-form',{target:'#dialog-content'}); document.getElementById('modal-dialog').showModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></a>
+</td>
+<td class="archive-company">{{ fax.get('company') or fax.get('orig_fax_num') or 'Unknown' }}</td>
+<td class="archive-description">{{ fax.get('description') or '' }}</td>
+<td class="archive-results">{{ fax.get('pages') }}</td>
+<td class="archive-results">{{ fax.get('date') }}</td>
+<td><a href="/fax/{{ fax.id }}/txreport" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></a></td>
+</tr>
+{% endfor %}
+</table>
+{% else %}
+<p align="center">No faxes found</p>
+{% endif %}
+<div id="faxpreview"></div>
+{% if pages > 1 %}
+<div align="center">
+{% for p in range(1, pages + 1) %}
+{% if p == page %}{{ p }}{% else %}<a href="/archive/?page={{ p }}&type={{ type|default('') }}&kw={{ kw|default('') }}">{{ p }}</a>{% endif %}
+{% if not loop.last %}|{% endif %}
+{% endfor %}
+</div>
+{% endif %}
+<script>previewImage();highlightrow();</script>
+{% endblock %}

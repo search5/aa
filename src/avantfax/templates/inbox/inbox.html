@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block content %}
+<div id="modem-status-div" align="center" hx-get="/api/modem/status?poll=true" hx-trigger="every 20s" hx-swap="innerHTML">
+{% for m in modems %}
+<span class="modem-alias">{{ m.alias }}</span> <span class="modem-status" id="{{ m.device }}">[<span class="{% if m.class == 'idle' %}modem-free{% elif m.class == 'sending' %}modem-send{% elif m.class == 'receiving' %}modem-recv{% else %}modem-wait{% endif %}">{{ m.status }}</span>]</span>
+{% endfor %}
+</div>
+
+{% if faxes %}
+<div align="center"><input type="checkbox" onClick="selectAllFaxes();" id="selectAll" /> <label for="selectAll">Select All</label>&nbsp;&nbsp;&nbsp;<a href="javascript:archiveSelectedFaxes();"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" style="vertical-align:middle;"><path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg></a><a href="javascript:dialogDeleteSelectedFaxes();"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" style="vertical-align:middle;"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></a></div>
+<br />
+{% endif %}
+
+{% if faxes %}
+{% set ns = namespace(has_faxes=true) %}
+<div class="ot60"><div class="ob"><div class="ol"><div class="or"><div class="obl"><div class="obr"><div class="otl"><div class="otr" style="padding:0.5em;">
+{% for fax in faxes %}
+<div class="inbox_div" id="faxid_{{ fax.id }}">
+<div class="inbox_thumbnail">
+<div class="inbox_thumbnail_container">
+<a href="/fax/{{ fax.id }}/page/1"><img src="/fax/{{ fax.id }}/page/1" style="border:1px #FFCC99 dashed" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%22100%22><rect fill=%22%23f3f4f6%22 width=%2280%22 height=%22100%22/><text x=%2220%22 y=%2255%22 fill=%22%23999%22 font-size=%2210%22>No Img</text></svg>'"></a>
+</div>
+<div class="inbox_checkbox"><input type="checkbox" name="removefax[]" value="{{ fax.id }}" /></div>
+</div>
+<div class="inbox_content_div">
+<div class="inbox_data_div">
+<div class="inbox_from_date">
+<a href="javascript:mkwin('/api/fax/{{ fax.id }}/assign-company');" title="Assign Company">FROM: {{ fax.get('company') or fax.get('orig_fax_num') or 'Unknown' }}</a>
+{% if fax.get('description') %} - {{ fax.get('description') }}{% endif %}
+<br />DATE: {{ fax.get('date') }}
+</div>
+<div class="inbox_modem_pages">
+MODEM DEVICE: {{ fax.get('modem_dev') or 'N/A' }}<br />PAGES: {{ fax.get('pages') }}
+</div>
+</div>
+<div class="inbox_menu_div">
+<span class="inbox_item"><a href="/fax/{{ fax.id }}/page/1" title="View Fax"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></a></span>
+<span class="inbox_item"><a href="/fax/{{ fax.id }}/rotate" title="Rotate"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></a></span>
+<span class="inbox_item"><a href="javascript:mkpdfwin('/fax/{{ fax.id }}/pdf')" title="Download PDF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></a></span>
+<span class="inbox_item"><a href="/sendfax/refax/{{ fax.id }}" title="Reply to Fax"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg></a></span>
+<span class="inbox_item"><a href="javascript:void(0)" onclick="htmx.ajax('GET','/api/fax/{{ fax.id }}/email-form',{target:'#dialog-content'}); document.getElementById('modal-dialog').showModal()" title="Email PDF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></a></span>
+<span class="inbox_item"><a href="javascript:void(0)" onclick="htmx.ajax('GET','/api/fax/{{ fax.id }}/note-form',{target:'#dialog-content'}); document.getElementById('modal-dialog').showModal()" title="Add Note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></a></span>
+<span class="inbox_item"><a href="javascript:archiveFax({{ fax.id }},0)" title="Archive"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg></a></span>
+<span class="inbox_item"><a href="javascript:dialogDeleteFax({{ fax.id }},0)" title="Delete"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></a></span>
+</div>
+</div>
+<div class="inbox_clear_div"></div>
+</div>
+{% endfor %}
+</div></div></div></div></div></div></div></div>
+{% else %}
+<p align="center">No faxes in inbox</p>
+{% endif %}
+
+<div align="center">(<span id="inboxcount">{{ total }}</span> faxes)</div>
+
+<br />
+
+{% if pages > 1 %}
+<div align="center">
+{% if page > 1 %}<a href="/inbox/?page=1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" style="vertical-align:middle;"><path d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg></a>{% else %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" style="vertical-align:middle;"><path d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>{% endif %}
+{% if page > 1 %}<a href="/inbox/?page={{ page - 1 }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" style="vertical-align:middle;"><path d="M15 19l-7-7 7-7"/></svg></a>{% else %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" style="vertical-align:middle;"><path d="M15 19l-7-7 7-7"/></svg>{% endif %}
+{% for p in range(1, pages + 1) %}
+{% if p == page %}{{ p }}{% else %}<a href="/inbox/?page={{ p }}">{{ p }}</a>{% endif %}
+{% if not loop.last %}|{% endif %}
+{% endfor %}
+{% if page < pages %}<a href="/inbox/?page={{ page + 1 }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" style="vertical-align:middle;"><path d="M9 5l7 7-7 7"/></svg></a>{% else %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" style="vertical-align:middle;"><path d="M9 5l7 7-7 7"/></svg>{% endif %}
+{% if page < pages %}<a href="/inbox/?page={{ pages }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" style="vertical-align:middle;"><path d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg></a>{% else %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" style="vertical-align:middle;"><path d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>{% endif %}
+</div>
+{% endif %}
+
+<script>
+function initInbox(){}
+function selectAllFaxes(){var a=document.getElementsByTagName('input');for(var i=0;i<a.length;i++){if(a[i].type.match(/checkbox/))a[i].checked=!window.allChecked}window.allChecked=!window.allChecked}
+function archiveFax(f,n){var x=new XMLHttpRequest();x.open('POST','/inbox/'+f+'/archive',true);x.setRequestHeader('X-CSRFToken',window.csrfToken());x.send();x.onload=function(){if(n==0){var e=document.getElementById('faxid_'+f);if(e)e.style.display='none';var c=document.getElementById('inboxcount');if(c)c.innerHTML=parseInt(c.innerHTML)-1}if(n==-1)window.location='/inbox/';if(n>=1)window.location='/fax/'+n+'/page/1'}}
+function archiveSelectedFaxes(){var a=[];var c=document.getElementsByTagName('input');for(var i=0;i<c.length;i++){if(c[i].type.match(/checkbox/)&&c[i].checked)a.push(c[i].value)}if(!a.length)return;window.csrfFetch('/api/fax/batch-archive',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:a})}).then(function(){window.location='/inbox/'})}
+function dialogDeleteFax(f,n){if(!confirm('Delete fax?'))return;var x=new XMLHttpRequest();x.open('POST','/inbox/'+f+'/delete',true);x.setRequestHeader('X-CSRFToken',window.csrfToken());x.send();x.onload=function(){if(n==0){var e=document.getElementById('faxid_'+f);if(e)e.style.display='none';var c=document.getElementById('inboxcount');if(c)c.innerHTML=parseInt(c.innerHTML)-1}if(n==-1)window.location='/inbox/';if(n>=1)window.location='/fax/'+n+'/page/1'}}
+function dialogDeleteSelectedFaxes(){var a=[];var c=document.getElementsByTagName('input');for(var i=0;i<c.length;i++){if(c[i].type.match(/checkbox/)&&c[i].checked)a.push(c[i].value)}if(!a.length)return;if(!confirm('Delete '+a.length+' faxes?'))return;window.csrfFetch('/api/fax/batch-delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:a})}).then(function(){window.location='/inbox/'})}
+if(window.addEventListener)window.addEventListener('load',initInbox);else window.attachEvent('onload',initInbox);
+</script>
+{% endblock %}

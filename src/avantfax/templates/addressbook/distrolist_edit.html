@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="/static/css/tailwind.css">
+<style>
+body { font-family:sans-serif; margin:0.5rem; font-size:0.875rem; color:#374151; background:white; }
+.inputsubmit { background:#ea580c; color:white; border:0; padding:0.375rem 1rem; border-radius:0.375rem; cursor:pointer; font-size:0.875rem; }
+.inputsubmit:hover { background:#c2410c; }
+.inputcancel { background:#6b7280; }
+.inputcancel:hover { background:#4b5563; }
+.success { background:#dcfce7; border:1px solid #bbf7d0; border-radius:0.5rem; padding:0.75rem; text-align:center; color:#166534; }
+</style>
+</head>
+<body>
+{% if message %}
+<div class="success"><p>{{ message }}</p><br><input type="button" value="Back" class="inputsubmit" onclick="parent.location.href='/addressbook/dlist/'"></div>
+{% else %}
+{% if not list %}
+<form method="post" style="text-align:center;padding-top:2em;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<p><label style="font-weight:600;">List Name:</label>
+<input type="text" name="list_name" size="25" maxlength="100" style="border:1px solid #d1d5db;border-radius:0.375rem;padding:0.375rem;"></p>
+<p style="margin-top:1rem;"><button type="submit" class="inputsubmit">Create</button></p>
+</form>
+{% else %}
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<p style="text-align:center;">
+<label style="font-weight:600;">List Name:</label>
+<input type="text" name="list_name" value="{{ list.list_name }}" size="25" maxlength="100" style="border:1px solid #d1d5db;border-radius:0.375rem;padding:0.375rem;">
+<button type="submit" name="action" value="savename" class="inputsubmit" style="margin-left:0.5rem;">Save Name</button>
+</p>
+<p style="text-align:center;">
+<select name="dl_list[]" multiple size="13" style="width:30em;border:1px solid #d1d5db;border-radius:0.375rem;font-size:0.875rem;">
+{% for c in contacts %}
+<option value="{{ c.id }}">{{ c.name }} - {{ c.fax }}</option>
+{% endfor %}
+</select>
+</p>
+<p style="text-align:center;margin-top:0.5rem;">
+<input type="button" value="Add" class="inputsubmit" onclick="window.open('/addressbook/dlist/{{ list.id }}/helper','helper','width=640,height=500')">
+<button type="submit" name="action" value="refresh" class="inputsubmit">Refresh List ({{ contacts|length }})</button>
+<br style="margin-top:0.5rem;">
+<button type="submit" name="action" value="remove" class="inputsubmit inputcancel">Remove</button>
+<button type="submit" name="action" value="delete" class="inputsubmit inputcancel" onclick="return confirm('Delete this list?')">Delete List</button>
+</p>
+{% endif %}
+</form>
+<script>try{document.getElementsByName('list_name')[0].focus();}catch(e){}</script>
+{% endif %}
+</body>
+</html>

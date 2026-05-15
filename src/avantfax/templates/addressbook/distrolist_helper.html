@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<script src="https://unpkg.com/htmx.org@2"></script>
+<style>
+body { font-family:sans-serif; margin:1em; font-size:0.875rem; }
+select { border:1px solid #d1d5db; border-radius:0.375rem; width:100%; font-size:0.875rem; }
+input[type=text] { border:1px solid #d1d5db; border-radius:0.375rem; padding:0.375rem; width:100%; box-sizing:border-box; font-size:0.875rem; }
+.inputsubmit { background:#ea580c; color:white; border:0; padding:0.375rem 1rem; border-radius:0.375rem; cursor:pointer; font-size:0.875rem; }
+</style>
+</head>
+<body>
+<h3 style="margin-top:0;">Add Contacts to List</h3>
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<p><input type="text" id="regexp" placeholder="Search company..." hx-get="/api/addressbook/search?q=" hx-trigger="keyup changed delay:300ms" hx-target="#contact-select" hx-swap="innerHTML"></p>
+<select id="contact-select" name="myselect[]" multiple size="15">
+</select>
+<p style="margin-top:0.5rem;">
+<button type="submit" class="inputsubmit">Add Selected</button>
+<button type="button" class="inputsubmit" style="background:#6b7280;" onclick="window.close()">Close</button>
+</p>
+<input type="hidden" name="dl_id" value="{{ dl_id }}">
+</form>
+<script>document.getElementById('regexp').focus();</script>
+</body>
+</html>

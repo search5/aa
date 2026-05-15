@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<style>
+body{font-family:sans-serif;margin:0.5rem;font-size:0.875rem;color:#374151;background:white;}
+label{font-weight:600;color:#4b5563;}
+input[type=text],select{border:1px solid #d1d5db;border-radius:0.375rem;padding:0.375rem 0.5rem;font-size:0.875rem;}
+input:focus,select:focus{outline:2px solid #fb923c;}
+.inputsubmit{background:#ea580c;color:white;border:0;padding:0.375rem 1rem;border-radius:0.375rem;cursor:pointer;font-size:0.875rem;}
+.inputsubmit:hover{background:#c2410c;}
+.inputcancel{background:#6b7280;}
+.success{background:#dcfce7;border:1px solid #bbf7d0;border-radius:0.5rem;padding:0.75rem;text-align:center;color:#166534;}
+.error{background:#fef2f2;border:1px solid #fecaca;border-radius:0.5rem;padding:0.75rem;color:#991b1b;}
+.miniTableForm{display:inline-block;text-align:left;}
+.miniTableForm p{margin:0.25rem 0;}
+</style>
+</head>
+<body>
+{% if message %}<div class="success">{{ message }}<br><br><input type="button" value="Back" class="inputsubmit" onclick="parent.location.href='/admin/{{ section }}/'"></div>
+{% else %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="miniTableForm">
+{% for field in fields %}
+<p><label>{{ field.label }}:</label>
+{% if field.type == 'text' %}
+<input type="text" name="{{ field.name }}" value="{{ field.value|default('') }}" {% if field.required %}required{% endif %}>
+{% elif field.type == 'select' %}
+<select name="{{ field.name }}">{% for opt in field.options %}<option value="{{ opt.id }}" {% if field.value == opt.id %}selected{% endif %}>{{ opt.name }}</option>{% endfor %}</select>
+{% endif %}
+</p>
+{% endfor %}
+</div>
+<p style="text-align:center;margin-top:1rem;">
+{% if create %}
+<button type="submit" name="create" class="inputsubmit">Create</button>
+{% else %}
+<button type="submit" name="save" class="inputsubmit">Save</button>
+<button type="submit" name="delete" class="inputsubmit inputcancel" onclick="return confirm('Delete?')">Delete</button>
+<button type="button" class="inputsubmit inputcancel" onclick="parent.location.href='/admin/{{ section }}/'">Cancel</button>
+{% endif %}
+</p>
+{% if item_id %}<input type="hidden" name="item_id" value="{{ item_id }}">{% endif %}
+</form>
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,8 @@
+<form id="delete-fax-form" hx-delete="/inbox/{{ fax.id }}" hx-target="#fax-{{ fax.id }}" hx-swap="delete" hx-on::after-request="document.getElementById('modal-dialog').close()">
+<h2 class="text-lg font-bold mb-4">Delete Fax</h2>
+<p class="mb-4 text-sm text-gray-600">Are you sure you want to delete Fax ID #{{ fax.id }}?</p>
+<div class="flex gap-2">
+<button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded text-sm">Delete</button>
+<button type="button" onclick="document.getElementById('modal-dialog').close()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded text-sm">Cancel</button>
+</div>
+</form>

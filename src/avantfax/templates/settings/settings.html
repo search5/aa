@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+{# div_top without size parameter #}
+<div class="ot50"><div class="ob"><div class="ol"><div class="or"><div class="obl"><div class="obr"><div class="otl"><div class="otr" style="padding:0.5em;">
+
+<h1 align="center">Settings</h1>
+
+{% if error %}<div align="center" class="error">{{ error }}</div>{% endif %}
+
+<form action="/settings/" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="tableForm">
+<p><label for="name">Name:</label> <input type="text" name="name" id="name" value="{{ user.name|default('') }}" maxlength="40" style="width:20em;"></p>
+<p><label for="from_company">My Company:</label> <input type="text" name="from_company" id="from_company" value="{{ user.from_company|default('') }}" style="width:25em;"></p>
+<p><label for="from_location">My Location:</label> <input type="text" name="from_location" id="from_location" value="{{ user.from_location|default('') }}" style="width:15em;"></p>
+<p><label for="from_voicenumber">My Voice Number:</label> <input type="text" name="from_voicenumber" id="from_voicenumber" value="{{ user.from_voicenumber|default('') }}" style="width:15em;"></p>
+<p><label for="from_faxnumber">My Fax Number:</label> <input type="text" name="from_faxnumber" id="from_faxnumber" value="{{ user.from_faxnumber|default('') }}" style="width:15em;"></p>
+<br>
+<p><label for="opass">Old Password:</label> <input type="password" name="opass" id="opass" maxlength="255"></p>
+<p><label for="npass">New Password:</label> <input type="password" name="npass" id="npass" maxlength="255"></p>
+<p><label for="vpass">Verify Password:</label> <input type="password" name="vpass" id="vpass" maxlength="255"></p>
+<br>
+<p><label for="email">Email:</label> <input type="text" name="email" id="email" value="{{ user.email|default('') }}" maxlength="99" style="width:20em;"></p>
+<p><label for="email_sig">Email Signature:</label>
+<div class="tableFormRight"><textarea name="email_sig" id="email_sig" rows="10" cols="40" style="width:35em;">{{ user.email_sig|default('') }}</textarea></div></p>
+<p><label for="language">Language:</label>
+<div class="tableFormRight"><select name="language">{% for code, name in languages %}<option value="{{ code }}" {% if user.language == code %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></div></p>
+<p><label for="coverpage_id">Cover Page:</label>
+<div class="tableFormRight"><select name="coverpage_id"><option value="">None</option>{% for cp in cover_pages %}<option value="{{ cp.id }}" {% if user.coverpage_id == cp.id %}selected{% endif %}>{{ cp.title }}</option>{% endfor %}</select></div></p>
+<p><label for="faxperpageinbox">Inbox Show:</label>
+<div class="tableFormRight"><select name="fax_per_page_inbox">{% for n in [10,15,20,25,30,50] %}<option value="{{ n }}" {% if user.fax_per_page_inbox == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select> faxes per page</div></p>
+<p><label for="faxperpagearchive">Archive Show:</label>
+<div class="tableFormRight"><select name="fax_per_page_archive">{% for n in [10,15,20,25,30,50] %}<option value="{{ n }}" {% if user.fax_per_page_archive == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select> faxes per page</div></p>
+</div>
+<br><br>
+<div align="center" style="clear:both;">
+<input type="submit" name="update" class="inputsubmit" value="Update">
+<input type="submit" name="cancel" class="inputsubmit inputcancel" value="Cancel" onclick="location.href='/inbox/';return false;">
+</div>
+</form>
+<script>document.getElementById('name').focus();</script>
+
+</div></div></div></div></div></div></div></div>
+{% endblock %}

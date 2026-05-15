@@ -1,0 +1,20 @@
+<form id="set-note-form" hx-post="/api/fax/{{ fax.id }}/note" hx-target="#dialog-content" hx-swap="innerHTML">
+<h2 class="text-lg font-bold mb-4">Fax Note</h2>
+<div class="mb-3">
+<label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+<textarea name="description" rows="4" class="block w-full rounded-md border-gray-300 border px-3 py-2 text-sm">{{ fax.description or '' }}</textarea>
+</div>
+<div class="mb-4">
+<label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+<select name="category" class="block w-full rounded-md border-gray-300 border px-3 py-2 text-sm">
+<option value="0">None</option>
+{% for cat in categories %}
+<option value="{{ cat.id }}" {% if fax.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+{% endfor %}
+</select>
+</div>
+<div class="flex gap-2">
+<button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded text-sm">Save</button>
+<button type="button" onclick="document.getElementById('modal-dialog').close()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded text-sm">Cancel</button>
+</div>
+</form>

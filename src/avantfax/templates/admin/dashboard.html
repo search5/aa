@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>AvantFAX - Admin</title>
+<link rel="stylesheet" href="/static/css/tailwind.css">
+#menu-area{max-width:70em;width:70em;margin:0 auto;}
+#menu-right{float:right;font-size:1em;padding-top:0.5em;}
+.strorange{font-weight:bold;color:#FF6600;}
+#scrollingcontent{padding-top:7em;font-size:1.2em;}
+#innerbox{max-width:70em;margin:0 auto;padding:1em;}
+h1{color:#FF6600;font-size:1.6em;text-shadow:#ccc 0.1em 0.1em 0.1em;text-align:center;}
+a{color:#0000CC;font-size:1em;}
+</style>
+</head>
+<body>
+<div id="nav-top"><div id="menu-area">
+<div style="float:left;padding-top:0.5em;"><a href="/admin/" style="font-size:2em;font-weight:bold;color:#FF6600;text-decoration:none;">Admin</a></div>
+<div id="main-menu" style="float:left;padding-top:1.5em;padding-left:2em;">
+<a href="/admin/users/" style="color:#0000CC;font-size:1em;text-decoration:none;margin-right:1em;">Users</a>
+<a href="/admin/modems/" style="color:#0000CC;font-size:1em;text-decoration:none;margin-right:1em;">Modems</a>
+<a href="/admin/did-routes/" style="color:#0000CC;font-size:1em;text-decoration:none;margin-right:1em;">DID</a>
+<a href="/admin/barcode-routes/" style="color:#0000CC;font-size:1em;text-decoration:none;margin-right:1em;">Barcode</a>
+<a href="/admin/categories/" style="color:#0000CC;font-size:1em;text-decoration:none;margin-right:1em;">Categories</a>
+<a href="/admin/cover-pages/" style="color:#0000CC;font-size:1em;text-decoration:none;margin-right:1em;">Covers</a>
+<a href="/admin/dynconf/" style="color:#0000CC;font-size:1em;text-decoration:none;">Blacklist</a>
+</div>
+<div id="menu-right"><span class="strorange">Admin</span><br><a href="/auth/logout" style="color:#0000CC;font-size:0.9em;">Logout</a></div>
+</div></div>
+<div id="scrollingcontent"><div id="innerbox">
+<h1 style="margin-bottom:1em;">Admin Dashboard</h1>
+
+<table width="100%" cellpadding="4" cellspacing="0">
+<tr><td valign="top" width="50%">
+<h2 style="color:#FF6600;font-size:1.2em;margin-bottom:0.5em;">Users</h2>
+<table width="100%" cellpadding="3" cellspacing="0">
+<tr bgcolor="#EFEFEF"><th align="left">Username</th><th align="left">Last Login</th><th align="left">IP</th></tr>
+{% for u in users %}
+<tr class="highlight"><td>{{ u.username }}</td><td>{{ u.last_login or 'never' }}</td><td>{{ u.last_ip or 'N/A' }}</td></tr>
+{% endfor %}
+</table>
+</td>
+<td valign="top" width="50%">
+<h2 style="color:#FF6600;font-size:1.2em;margin-bottom:0.5em;">Modems</h2>
+<table width="100%" cellpadding="3" cellspacing="0">
+<tr bgcolor="#EFEFEF"><th align="left">Device</th><th align="left">Alias</th><th align="left">Status</th></tr>
+{% for m in modems %}
+<tr class="highlight"><td>{{ m.device }}</td><td>{{ m.alias or '' }}</td><td><span class="modem-free">Running</span></td></tr>
+{% endfor %}
+</table>
+</td></tr>
+</table>
+
+</div></div>
+<script>highlightrow();</script>
+</body>
+</html>

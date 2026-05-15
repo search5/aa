@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="/static/css/tailwind.css">
+<style>
+body { font-family:sans-serif; margin:0.5rem; font-size:0.875rem; color:#374151; background:white; }
+label { font-weight:600; color:#4b5563; }
+input[type=text], select { border:1px solid #d1d5db; border-radius:0.375rem; padding:0.375rem 0.5rem; font-size:0.875rem; width:auto; }
+input:focus, select:focus { outline:2px solid #fb923c; outline-offset:-1px; }
+.inputsubmit { background:#ea580c; color:white; border:0; padding:0.375rem 1rem; border-radius:0.375rem; cursor:pointer; font-size:0.875rem; font-weight:500; }
+.inputsubmit:hover { background:#c2410c; }
+.inputcancel { background:#6b7280; }
+.inputcancel:hover { background:#4b5563; }
+.success { background:#dcfce7; border:1px solid #bbf7d0; border-radius:0.5rem; padding:0.75rem; text-align:center; color:#166534; margin-bottom:0.5rem; }
+.error { background:#fef2f2; border:1px solid #fecaca; border-radius:0.5rem; padding:0.75rem; text-align:center; color:#991b1b; margin-bottom:0.5rem; }
+.miniTableForm { display:inline-block; text-align:left; }
+.miniTableForm p { margin:0.25rem 0; }
+</style>
+</head>
+<body>
+{% if message %}
+<div class="success">
+<p style="margin:0.5rem 0;">{{ message }}</p>
+<input type="button" value="Back" class="inputsubmit" onclick="parent.location.href='/addressbook/'">
+</div>
+{% else %}
+
+{% if create %}
+<div style="text-align:center;font-weight:600;margin-bottom:0.5rem;">New Entry</div>
+<form action="/api/addressbook/vcard-import" method="post" enctype="multipart/form-data" style="text-align:center;margin-bottom:0.5rem;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="miniTableForm" style="text-align:center;">
+<p>Upload vCard Contacts</p>
+<input type="file" name="file" accept=".vcf,text/vcard" style="margin:0.25rem 0;">
+<p><label>Category:</label>
+<select name="catid">
+<option value="0">None</option>
+{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+</select></p>
+<input type="submit" value="Upload" class="inputsubmit">
+</div>
+</form>
+<br><hr style="width:80%;margin:0.5rem auto;"><br>
+{% endif %}
+
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+<form action="/addressbook/{{ company.id }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+<div class="miniTableForm">
+<p><label>Company:</label> <input type="text" name="company" value="{{ company.company|default('') }}" size="30" maxlength="100" id="company"></p>
+</div>
+
+<div style="overflow:auto;overflow-x:hidden;width:39em;max-height:32em;">
+{% for fax in faxes %}
+<div class="miniTableForm" style="border-bottom:1px dashed #e5e7eb;padding:0.25rem 0;">
+<p><label>Fax Number:</label> <input type="text" name="faxnumber[]" value="{{ fax.fax_number }}" maxlength="20"></p>
+<p><label>To Person:</label> <input type="text" name="to_person[]" value="{{ fax.to_person|default('') }}" size="25" maxlength="30"></p>
+<p><label>To Location:</label> <input type="text" name="to_location[]" value="{{ fax.to_location|default('') }}" size="25" maxlength="30"></p>
+<p><label>To Voice:</label> <input type="text" name="to_voicenumber[]" value="{{ fax.to_voicenumber|default('') }}" size="25" maxlength="30"></p>
+<p><label>Description:</label> <input type="text" name="description[]" value="{{ fax.description|default('') }}" size="25" maxlength="30"></p>
+<input type="hidden" name="abookfax_id[]" value="{{ fax.id }}">
+</div>
+{% endfor %}
+
+{% if faxes %}
+<hr style="width:20em;margin:0.5rem auto;">
+{% endif %}
+
+<div class="miniTableForm">
+<p><label>New Fax:</label> <input type="text" name="new_faxnum" maxlength="20" style="background:#fef9c3;"></p>
+<p><label>To Person:</label> <input type="text" name="new_to_person" size="25" maxlength="30" style="background:#fef9c3;"></p>
+<p><label>To Location:</label> <input type="text" name="new_to_location" size="25" maxlength="30" style="background:#fef9c3;"></p>
+<p><label>To Voice:</label> <input type="text" name="new_to_voicenumber" size="25" maxlength="30" style="background:#fef9c3;"></p>
+<p><label>Description:</label> <input type="text" name="new_desc" size="25" maxlength="30" style="background:#fef9c3;"></p>
+</div>
+</div>
+
+<div style="text-align:center;margin-top:0.75rem;">
+<input type="submit" value="Save" class="inputsubmit">
+<input type="button" value="Cancel" class="inputsubmit inputcancel" onclick="parent.location.href='/addressbook/'">
+<button type="button" onclick="if(confirm('Delete this company?')){var f=document.createElement('form');f.method='POST';f.action='/addressbook/{{ company.id }}/delete';var t=document.createElement('input');t.type='hidden';t.name='csrf_token';t.value='{{ csrf_token() }}';f.appendChild(t);document.body.appendChild(f);f.submit();}" style="background:none;border:0;color:#dc2626;font-size:0.875rem;margin-left:0.5rem;cursor:pointer;padding:0;text-decoration:underline;">[Delete Company]</button>
+</div>
+
+<input type="hidden" name="abook_id" value="{{ company.id }}">
+</form>
+
+<script>document.getElementById('company').focus();</script>
+{% endif %}
+</body>
+</html>

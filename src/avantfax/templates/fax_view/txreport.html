@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Transmission Report</title>
+<link rel="stylesheet" href="/static/css/tailwind.css">
+</head>
+<body class="bg-white p-4">
+<div class="text-right mb-4 print:hidden">
+<button onclick="window.print()" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded text-sm">Print</button>
+</div>
+<div class="grid grid-cols-[8em_1fr] gap-3 max-w-lg">
+<p class="text-right font-medium text-gray-600 text-sm">Company</p><p class="text-sm">{{ fax.company or 'Unknown' }}</p>
+<p class="text-right font-medium text-gray-600 text-sm">Fax Number</p><p class="text-sm">{{ fax.orig_fax_num or 'N/A' }}</p>
+<p class="text-right font-medium text-gray-600 text-sm">Date</p><p class="text-sm">{{ fax.date }}</p>
+<p class="text-right font-medium text-gray-600 text-sm">Pages</p><p class="text-sm">{{ fax.pages }}</p>
+<p class="text-right font-medium text-gray-600 text-sm">Modem</p><p class="text-sm">{{ fax.modem_dev or 'N/A' }}</p>
+</div>
+<div class="mt-4"><img src="/fax/{{ fax.id }}/page/1" class="max-w-full border border-gray-200 rounded"></div>
+</body>
+</html>

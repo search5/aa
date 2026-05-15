@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Outbox{% endblock %}
+{% block content %}
+<div class="ot80"><div class="ob"><div class="ol"><div class="or"><div class="obl"><div class="obr"><div class="otl"><div class="otr" style="padding:0.5em;">
+<h1 align="center">Outbox</h1>
+<table width="100%" border="0" cellpadding="0" cellspacing="0">
+<tr>
+<th width="40" align="left">JID</th>
+<th align="left">Priority</th>
+<th align="left">User</th>
+<th align="left">Company</th>
+<th align="left">Pages</th>
+<th align="left">Dials</th>
+<th align="left">TTS</th>
+<th align="left">Status</th>
+<th>&nbsp;</th>
+</tr>
+{% for fax in faxes %}
+<tr align="center" class="highlight">
+<td>{{ fax.id }}</td>
+<td>{{ fax.get('priority') or '127' }}</td>
+<td>{{ fax.get('user') or '-' }}</td>
+<td>{{ fax.get('company') or 'N/A' }}</td>
+<td>{{ fax.get('pages') or '?' }}</td>
+<td>{{ fax.get('dials') or '0' }}</td>
+<td>{{ fax.get('tts') or '-' }}</td>
+<td>{{ fax.get('status') or 'sent' }}</td>
+<td>&nbsp;</td>
+</tr>
+{% else %}
+<tr><td colspan="9" align="center" style="padding:2em;color:#999;">No faxes in outbox</td></tr>
+{% endfor %}
+</table>
+<div align="center">{{ total }} faxes</div>
+</div></div></div></div></div></div></div></div>
+<script>highlightrow();</script>
+{% endblock %}

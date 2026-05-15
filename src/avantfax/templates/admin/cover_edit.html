@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{% if create %}New Cover Page{% else %}Edit Cover Page{% endif %}{% endblock %}
+{% block content %}
+<a href="/admin/cover-pages/" class="text-sm text-orange-600 hover:underline mb-3 inline-block">&larr; Back</a>
+<h1 class="text-xl font-bold mb-4">{% if create %}New Cover Page{% else %}Edit Cover Page{% endif %}</h1>
+{% if message %}<div class="bg-green-50 text-green-800 p-4 rounded-lg border border-green-200 mb-4">{{ message }}</div>{% endif %}
+{% if error %}<div class="bg-red-50 text-red-800 p-4 rounded-lg border border-red-200 mb-4">{{ error }}</div>{% endif %}
+<form method="post" class="max-w-md">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="bg-white p-5 rounded-lg border shadow-sm space-y-4">
+<div>
+<label class="block text-sm font-medium text-gray-700">Title</label>
+<input type="text" name="title" value="{{ cp.title|default('') }}" required class="mt-1 w-full rounded-md border-gray-300 border px-3 py-2 text-sm">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700">File</label>
+<input type="text" name="file" value="{{ cp.file|default('') }}" required class="mt-1 w-full rounded-md border-gray-300 border px-3 py-2 text-sm">
+</div>
+<div class="flex gap-2">
+<button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-medium px-5 py-2 rounded text-sm">Save</button>
+<a href="/admin/cover-pages/" class="bg-white hover:bg-gray-50 text-gray-700 px-5 py-2 rounded text-sm border">Cancel</a>
+</div>
+</div>
+</form>
+{% endblock %}

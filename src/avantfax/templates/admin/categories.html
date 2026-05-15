@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Admin - Categories</title>
+<link rel="stylesheet" href="/static/css/tailwind.css">
+#menu-area{display:flex;justify-content:space-between;align-items:center;max-width:70em;margin:0 auto;padding:0 1rem;height:3.5rem;}
+#main-menu a{color:white;text-decoration:none;font-size:0.875rem;font-weight:500;margin-right:1rem;}
+#scrollingcontent{padding-top:4rem;}
+#innerbox{max-width:70em;margin:0 auto;padding:1rem;}
+</style>
+</head>
+<body>
+<div id="nav-top"><div id="menu-area"><div><a href="/admin/" style="color:white;font-weight:700;">Admin</a></div>
+<div id="main-menu"><a href="/admin/users/">Users</a><a href="/admin/modems/">Modems</a><a href="/admin/did-routes/">DID</a><a href="/admin/barcode-routes/">Barcode</a><a href="/admin/categories/">Categories</a><a href="/admin/cover-pages/">Covers</a></div>
+</div></div>
+<div id="scrollingcontent"><div id="innerbox">
+<h1 style="font-size:1.25rem;font-weight:700;margin:1rem 0;">Fax Categories</h1>
+<table style="width:100%;border-collapse:collapse;">
+<tr>
+<td style="width:18em;vertical-align:top;">
+<div style="background:white;border:1px solid #e5e7eb;border-radius:0.5rem;padding:0.75rem;">
+<select size="17" style="width:100%;font-size:0.875rem;border:1px solid #d1d5db;border-radius:0.375rem;" onchange="if(this.value) document.getElementById('edit-frame').src='/admin/categories/'+this.value+'/edit';">
+{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+</select>
+<form method="post" style="margin-top:0.5rem;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="text" name="name" placeholder="Category name" style="width:100%;padding:0.375rem;border:1px solid #d1d5db;border-radius:0.375rem;font-size:0.875rem;box-sizing:border-box;margin-bottom:0.25rem;">
+<button type="submit" style="width:100%;background:#ea580c;color:white;border:0;padding:0.375rem;border-radius:0.375rem;font-size:0.875rem;cursor:pointer;">Add</button>
+</form>
+</div>
+</td>
+<td style="padding-left:1rem;vertical-align:top;">
+<iframe id="edit-frame" src="/admin/categories/blank" style="width:100%;height:32em;border:1px solid #e5e7eb;border-radius:0.5rem;background:white;" frameborder="0"></iframe>
+</td>
+</tr>
+</table>
+</div></div>
+</body>
+</html>

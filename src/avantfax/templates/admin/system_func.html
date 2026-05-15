@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Admin - System Functions{% endblock %}
+{% block content %}
+<h1 class="text-xl font-bold mb-6">System Functions</h1>
+{% if message %}<div class="bg-green-100 text-green-800 p-3 rounded-md border border-green-200 mb-4">{{ message }}</div>{% endif %}
+{% if error %}<div class="bg-red-100 text-red-800 p-3 rounded-md border border-red-200 mb-4">{{ error }}</div>{% endif %}
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<form method="post" class="p-4 bg-white rounded-lg border">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h2 class="font-bold text-lg mb-2">Reboot Server</h2>
+<p class="text-sm text-gray-500 mb-3">Restart the system</p>
+<button type="submit" name="action" value="reboot" onclick="return confirm('Reboot server?')" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded text-sm">Reboot</button>
+</form>
+<form method="post" class="p-4 bg-white rounded-lg border">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h2 class="font-bold text-lg mb-2">Shutdown Server</h2>
+<p class="text-sm text-gray-500 mb-3">Halt the system</p>
+<button type="submit" name="action" value="shutdown" onclick="return confirm('Shutdown server?')" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded text-sm">Shutdown</button>
+</form>
+<form method="post" class="p-4 bg-white rounded-lg border">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h2 class="font-bold text-lg mb-2">Download Archive</h2>
+<p class="text-sm text-gray-500 mb-3">Download fax files as tar.gz</p>
+<button type="submit" name="action" value="download_archive" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded text-sm">Download</button>
+</form>
+<form method="post" class="p-4 bg-white rounded-lg border">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h2 class="font-bold text-lg mb-2">Download Database</h2>
+<p class="text-sm text-gray-500 mb-3">Download SQL dump</p>
+<button type="submit" name="action" value="download_db" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded text-sm">Download</button>
+</form>
+</div>
+{% endblock %}
